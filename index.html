@@ -98,7 +98,7 @@ const organDetails={
 function showOrganDetail(i){
  const items=organDetails[current]||[];const d=items[i];if(!d)return;
  document.querySelectorAll('.organ-labels button').forEach((b,n)=>b.classList.toggle('active',n===i));
- const box=document.getElementById('organDetail');if(box)box.innerHTML='<strong>'+d[0]+'</strong>'+d[1];speakText(d[0]+'. '+d[1]);
+ const box=document.getElementById('organDetail');if(box)box.innerHTML='<strong>'+d[0]+'</strong>'+d[1];window.focusOrganModel?.(d[0]);speakText(d[0]+'. '+d[1]);
 }
 function syncSimExplain(){
  const d=data[current],s=d.steps[step];const box=document.getElementById('simExplain');if(!box)return;
@@ -110,7 +110,7 @@ function renderLesson(){let d=data[current];let labels=organDetails[current].map
 }
 function renderProcessTrack(){const box=document.getElementById('processTrack');if(!box)return;box.innerHTML=data[current].steps.map((s,i)=>'<button class="process-step '+(i===step?'active':'')+'" onclick="goStep('+i+')"><span class="process-num">'+(i+1)+'</span><span class="process-emoji">'+s[1]+'</span><b>'+s[0]+'</b></button>').join('<span class="process-arrow">➜</span>')}
 function goStep(i){step=Math.max(0,Math.min(data[current].steps.length-1,i));updateStep()}
-function updateStep(){let d=data[current];let s=d.steps[step];let e=document.getElementById('stageEmoji');e.textContent=s[1];e.className='stage-emoji '+(current==='napas'?'breath':current==='darah'?'heart':'moving');document.getElementById('stageTitle').textContent=s[0];document.getElementById('stageText').textContent=s[2];document.getElementById('stageCount').textContent='Tahap '+(step+1)+' dari '+d.steps.length;syncSimExplain();renderProcessTrack();speakText(s[0]+'. '+s[2])}
+function updateStep(){let d=data[current];let s=d.steps[step];let e=document.getElementById('stageEmoji');e.textContent=s[1];e.className='stage-emoji '+(current==='napas'?'breath':current==='darah'?'heart':'moving');document.getElementById('stageTitle').textContent=s[0];document.getElementById('stageText').textContent=s[2];document.getElementById('stageCount').textContent='Tahap '+(step+1)+' dari '+d.steps.length;syncSimExplain();renderProcessTrack();window.setOrganStage?.(current,step);speakText(s[0]+'. '+s[2])}
 function nextStep(){step=(step+1)%data[current].steps.length;updateStep()}function prevStep(){step=(step-1+data[current].steps.length)%data[current].steps.length;updateStep()}function playSteps(){stopSteps();timer=setInterval(nextStep,2600)}function stopSteps(){clearInterval(timer);timer=null}
 const questions=[
 ['Organ yang menjadi tempat pertukaran oksigen dan karbon dioksida adalah …',['Lambung','Alveolus','Kerongkongan','Jantung'],1],
@@ -239,38 +239,58 @@ function init(type){
   if(systems.skin){systems.skin.traverse(node=>{if(node.isMesh){node.material=node.material.clone();node.material.transparent=true;node.material.opacity=.12;node.material.depthWrite=false;node.material.side=THREE.DoubleSide}})}
   // Warna edukatif agar bentuk organ lebih mudah dibedakan, bukan satu warna abu-abu.
   const organPalette=[
-   [/heart|aorta|artery|arteria/i,0xc93643],
-   [/vein|vena|venous/i,0x3479d8],
-   [/lung|pulmo/i,0xef8295],
-   [/trachea|bronch|larynx|pharynx/i,0xe98c9c],
-   [/stomach|ventriculus/i,0xe98b68],
-   [/liver|hepar/i,0x9a5947],
-   [/intestine|colon|rectum|appendix/i,0xe6a07e],
+   [/heart|aorta|artery|arteria|pulmonary_artery/i,0xd94350],
+   [/vein|vena|venous|vena_cava|pulmonary_vein/i,0x347fe0],
+   [/lung|pulmo/i,0xf18da2],
+   [/trachea|bronch|larynx|pharynx/i,0xe8a0a5],
+   [/stomach|ventriculus/i,0xe99575],
+   [/liver|hepar/i,0x9b5947],
+   [/intestine|colon|rectum|appendix/i,0xe7a27e],
    [/esophagus/i,0xd98a79],
    [/pancreas/i,0xe8bd79],
-   [/gallbladder/i,0x77a76a]
+   [/gallbladder/i,0x78a86c]
   ];
-  if(systems.organs)systems.organs.traverse(node=>{if(node.isMesh){const hit=organPalette.find(([re])=>re.test(node.name||''));if(hit){node.material=node.material.clone();if(node.material.color)node.material.color.setHex(hit[1]);node.material.roughness=.48;node.material.metalness=0;}}});
+  const paintMesh=(node,color)=>{
+   const source=Array.isArray(node.material)?node.material:[node.material];
+   const painted=source.map(original=>{const m=original.clone();m.color?.setHex(color);if(m.emissive)m.emissive.setHex(0x16090b);m.roughness=.5;m.metalness=0;return m});
+   node.material=Array.isArray(node.material)?painted:painted[0];
+  };
+  if(systems.organs)systems.organs.traverse(node=>{
+   if(!node.isMesh)return;
+   const key=(node.name||'').toLowerCase();
+   const hit=organPalette.find(([re])=>re.test(key));
+   if(hit)paintMesh(node,hit[1]);
+  });
   if(systems.skeleton)systems.skeleton.visible=false;
   if(systems.muscles)systems.muscles.visible=false;
   if(systems.nerves)systems.nerves.visible=false;
   if(systems.joints)systems.joints.visible=false;
   const topics={
-   napas:['trachea','bronchi','larynx','pharynx','lung_l','lung_r'],
-   cerna:['esophagus','stomach','small_intestine','colon','liver','pancreas','gallbladder','appendix'],
-   darah:['heart','lung_l','lung_r']
+   napas:['trachea','bronchi','bronchiole','larynx','pharynx','lung_l','lung_r','diaphragm'],
+   cerna:['esophagus','stomach','small_intestine','large_intestine','colon','rectum','anus','liver','pancreas','gallbladder','appendix'],
+   darah:['heart','lung_l','lung_r','aorta','vena_cava','pulmonary_artery','pulmonary_vein']
   };
   const active=new Set(topics[type]||topics.darah);
-  if(systems.organs){systems.organs.visible=true;systems.organs.traverse(node=>{if(node.isMesh&&node.name){node.visible=active.has(node.name)}})}
-  if(systems.vessels){systems.vessels.visible=type==='darah'||type==='napas';systems.vessels.traverse(node=>{if(node.isMesh){const key=(node.name||'').toLowerCase();const blue=/vein|vena|venous/.test(key),red=/artery|arteria|aorta/.test(key);if(blue||red){node.material=node.material.clone();if(node.material.color)node.material.color.setHex(blue?0x3479d8:0xc93643);}}})}
+  if(systems.organs){systems.organs.visible=true;systems.organs.traverse(node=>{if(node.isMesh&&node.name){node.visible=active.has(node.name.toLowerCase())}})}
+  if(systems.vessels){
+   systems.vessels.visible=type==='darah'||type==='napas';
+   systems.vessels.traverse(node=>{if(node.isMesh){const key=(node.name||'').toLowerCase();const blue=/vein|vena|venous/.test(key),red=/artery|arteria|aorta/.test(key);if(blue||red)paintMesh(node,blue?0x347fe0:0xd94350)}})
+  }
   // Fokus kamera ke seluruh tubuh dengan proporsi anatomi yang terjaga.
   const height=Math.max(size.y,1.5);camera.position.set(0,0,height*2.15);camera.near=.01;camera.far=100;camera.updateProjectionMatrix();
   const caption=host.querySelector('#organModelCredit');if(caption)caption.style.display='block';
   loading.remove();
-  // Simpan ukuran awal untuk animasi fisiologis ringan pada model anatomis.
-  o.pulseNodes=[];
-  ['heart','lung_l','lung_r','stomach','small_intestine'].forEach(key=>{const node=model.getObjectByName(key);if(node)o.pulseNodes.push({key,node,scale:node.scale.clone()})});
+  // Animasi proses belajar: denyut jantung, napas, gerak lambung, dan partikel perjalanan.
+  const organKeys=['heart','lung_l','lung_r','stomach','small_intestine','large_intestine','colon'];
+  o.pulseNodes=organKeys.map(key=>{const node=model.getObjectByName(key);return node?{key,node,scale:node.scale.clone()}:null}).filter(Boolean);
+  o.centers={};
+  [...organKeys,'trachea','bronchi','esophagus','rectum','aorta','vena_cava','pulmonary_artery','pulmonary_vein'].forEach(key=>{
+   const node=model.getObjectByName(key);if(node){const b=new THREE.Box3().setFromObject(node);o.centers[key]=b.getCenter(new THREE.Vector3())}
+  });
+  o.flowGroup=new THREE.Group();root.add(o.flowGroup);o.flowDots=[];
+  for(let i=0;i<7;i++){const color=type==='cerna'?0xffc044:(type==='darah'?0xe84c5a:0x59b9ef);const m=new THREE.Mesh(new THREE.SphereGeometry(type==='cerna'?.035:.025,14,10),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.65}));o.flowGroup.add(m);o.flowDots.push(m)}
   o.modelReady=true;
+  window.setOrganStage?.(type,window.organKuStage||0);
  },undefined,error=>{console.error('Gagal memuat model anatomi 3D',error);loading.textContent='Model anatomi belum dapat dimuat. Periksa koneksi internet, lalu tekan tombol muat ulang halaman.'});
  const c=renderer.domElement;
  c.onpointerdown=e=>{drag=true;px=e.clientX;py=e.clientY;c.setPointerCapture(e.pointerId)};
@@ -284,17 +304,42 @@ function init(type){
    const beat=Math.pow(Math.max(0,Math.sin(t*5.2)),7);
    o.pulseNodes.forEach(item=>{
     let amount=0;
-    if(type==='darah'&&item.key==='heart')amount=.055*beat;
-    if(type==='napas'&&(item.key==='lung_l'||item.key==='lung_r'))amount=.035*(.5+.5*Math.sin(t*2.1));
-    if(type==='cerna'&&item.key==='stomach')amount=.025*(.5+.5*Math.sin(t*2.6));
+    if(type==='darah'&&item.key==='heart')amount=.09*beat;
+    if(type==='napas'&&(item.key==='lung_l'||item.key==='lung_r'))amount=.055*(.5+.5*Math.sin(t*2.1));
+    if(type==='cerna'&&['stomach','small_intestine','large_intestine','colon'].includes(item.key))amount=(item.key==='stomach'?.035:.018)*(.5+.5*Math.sin(t*2.6));
     item.node.scale.copy(item.scale).multiplyScalar(1+amount);
    });
+   if(o.flowCurve&&o.flowDots){o.flowDots.forEach((dot,i)=>{const u=(t*.16+i/o.flowDots.length)%1;dot.position.copy(o.flowCurve.getPointAt(u))})}
   }
   root.rotation.set(rx,ry,0);root.scale.setScalar(zoom);renderer.render(scene,camera)
  }
  draw();
  resize=new ResizeObserver(()=>{if(!renderer)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight,false)});resize.observe(host);
 }
+window.setOrganStage=function(system,index){
+ window.organKuStage=index||0;
+ if(!o.modelReady||!o.centers)return;
+ const routes={
+  napas:[['trachea','bronchi'],['trachea','bronchi','lung_l'],['lung_l','heart'],['lung_l','bronchi','trachea']],
+  cerna:[['esophagus'],['esophagus','stomach'],['stomach'],['stomach','small_intestine'],['small_intestine','colon'],['colon','rectum']],
+  darah:[['vena_cava','heart'],['heart','pulmonary_artery','lung_l'],['lung_l','pulmonary_vein','heart'],['heart','aorta']]
+ };
+ const route=(routes[system]||routes.napas)[index]||[];
+ const points=route.map(key=>o.centers[key]).filter(Boolean);
+ if(points.length<2){
+  const base=points[0]||o.centers.heart||new THREE.Vector3(0,0,0);
+  points.splice(0,points.length,base.clone().add(new THREE.Vector3(-.12,0,0)),base.clone().add(new THREE.Vector3(.12,0,0)));
+ }
+ o.flowCurve=new THREE.CatmullRomCurve3(points);
+ if(o.flowDots)o.flowDots.forEach((dot,i)=>{dot.visible=true;dot.material.color.setHex(system==='cerna'?0xffc044:(system==='darah'?(index===1?0x3b83e8:0xe84c5a):0x55bde9));dot.material.emissive.copy(dot.material.color)});
+ const focusKey=route[route.length-1]||'heart';
+ o.pulseNodes?.forEach(item=>{const selected=item.key===focusKey;item.node.traverse(child=>{if(child.isMesh){const mats=Array.isArray(child.material)?child.material:[child.material];mats.forEach(m=>{if(m.emissive)m.emissive.setHex(selected?0x321018:0x080808)})}})});
+};
+window.focusOrganModel=function(label){
+ const map={'jantung':'heart','serambi kanan':'heart','bilik kanan':'heart','serambi kiri':'heart','bilik kiri':'heart','paru-paru':'lung_l','trakea':'trachea','bronkus':'bronchi','kerongkongan':'esophagus','lambung':'stomach','usus halus':'small_intestine','usus besar':'large_intestine','hidung':'trachea','mulut':'esophagus'};
+ const key=map[String(label||'').toLowerCase()];if(!key||!o.modelReady)return;
+ const node=o.model.getObjectByName(key);if(node){const box=new THREE.Box3().setFromObject(node);const center=box.getCenter(new THREE.Vector3());root.position.set(-center.x*.12,-center.y*.12,0)}
+};
 function mount(){let host=document.getElementById('organ3d');if(host&&host.dataset.ready!=='1'){host.dataset.ready='1';init(host.dataset.system||'napas')}}
 new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
 </script>
