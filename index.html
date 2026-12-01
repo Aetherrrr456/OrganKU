@@ -262,7 +262,7 @@ function init(type){
   };
   const active=new Set(topics[type]||topics.darah);
   if(systems.organs){systems.organs.visible=true;systems.organs.traverse(node=>{if(node.isMesh&&node.name){node.visible=active.has(node.name)}})}
-  if(systems.vessels)systems.vessels.visible=type==='darah'||type==='napas';
+  if(systems.vessels){systems.vessels.visible=type==='darah'||type==='napas';systems.vessels.traverse(node=>{if(node.isMesh){const key=(node.name||'').toLowerCase();const blue=/vein|vena|venous/.test(key),red=/artery|arteria|aorta/.test(key);if(blue||red){node.material=node.material.clone();if(node.material.color)node.material.color.setHex(blue?0x3479d8:0xc93643);}}})}
   // Fokus kamera ke seluruh tubuh dengan proporsi anatomi yang terjaga.
   const height=Math.max(size.y,1.5);camera.position.set(0,0,height*2.15);camera.near=.01;camera.far=100;camera.updateProjectionMatrix();
   const caption=host.querySelector('#organModelCredit');if(caption)caption.style.display='block';
