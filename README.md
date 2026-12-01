@@ -27,3 +27,10 @@ Untuk mengambil APK dari GitHub: buka tab **Actions**, pilih workflow **Build Or
 - Simulasi organ 3D menggunakan Three.js dari CDN, sehingga membutuhkan koneksi internet saat membuka simulasi.
 - Service worker menyimpan kerangka aplikasi untuk membantu pemuatan ulang, tetapi tidak menyimpan pustaka Three.js; simulasi 3D tidak dijamin berjalan tanpa internet.
 - APK yang dihasilkan workflow adalah **debug APK** untuk instalasi/pengujian. Distribusi publik melalui Play Store memerlukan proses signing/release tersendiri.
+
+## Model anatomi 3D dan atribusi
+
+OrganKu memuat model tubuh manusia 3D dari paket **open-anatomy-3d** (versi 0.1.0), yang mengadaptasi data BodyParts3D © The Database Center for Life Science (CC BY 4.0), Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0), dan MakeHuman (CC0). Model yang ditampilkan disederhanakan untuk pembelajaran dan bukan untuk diagnosis.
+
+Sumber: https://github.com/MervinR07/open-anatomy-3d  
+Lisensi model: Creative Commons Attribution 4.0 (CC BY 4.0). Model dimuat melalui jsDelivr CDN dan memerlukan koneksi internet.
