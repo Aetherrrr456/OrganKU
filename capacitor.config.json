@@ -1,0 +1,8 @@
+{
+  "appId": "id.organku.belajar",
+  "appName": "OrganKu",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
