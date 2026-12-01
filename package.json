@@ -1,0 +1,17 @@
+{
+  "name": "organku",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OrganKu - aplikasi pembelajaran IPAS kelas V",
+  "scripts": {
+    "build": "node -e \"require('fs').mkdirSync('www',{recursive:true}); for (const f of ['index.html','manifest.webmanifest','sw.js','icon.svg']) require('fs').copyFileSync(f,'www/'+f)\"",
+    "android:sync": "npm run build && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
