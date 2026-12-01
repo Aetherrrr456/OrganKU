@@ -14,6 +14,15 @@
 #organ3d .hint{position:absolute;left:12px;bottom:10px;background:#ffffffd9;color:#526080;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:800;pointer-events:none}
 #organ3d .tag{position:absolute;right:12px;top:10px;background:#6558d9;color:white;border-radius:20px;padding:7px 11px;font-size:12px;font-weight:900;pointer-events:none}
 @media(max-width:600px){#organ3d{height:290px}}
+
+#organInfo{display:grid;gap:12px;margin-top:12px}
+.organ-labels{display:flex;flex-wrap:wrap;gap:8px}
+.organ-labels button{background:#f0efff;color:#5145ae;border:1px solid #dcd7ff;border-radius:999px;padding:9px 13px;font-weight:900;font-size:13px}
+.organ-labels button.active{background:#6558d9;color:white}
+#organDetail{background:#f7f8ff;border-left:5px solid #6558d9;padding:14px 16px;border-radius:13px;line-height:1.55;color:#34405b;min-height:78px}
+#organDetail strong{display:block;color:#5145ae;margin-bottom:4px}
+#simExplain{background:#eef9f7;border-radius:14px;padding:13px 15px;line-height:1.55;color:#285e57;margin-top:12px}
+#simExplain b{display:block;margin-bottom:3px;color:#167966}
 </style></head>
 <body><main class="app">
 <header class="top"><div class="brand"><div class="logo">✚</div>OrganKu</div><div class="pill">🌟 Belajar IPAS Kelas V</div></header>
@@ -38,8 +47,48 @@ darah:{title:'Sistem Peredaran Darah',emoji:'❤️',intro:'Sistem peredaran dar
 let current='napas',step=0,timer=null;
 function goHome(){clearInterval(timer);document.getElementById('home').style.display='block';document.getElementById('lesson').classList.remove('active');document.getElementById('quiz').classList.remove('active');window.scrollTo(0,0)}
 function showLesson(key){current=key;step=0;document.getElementById('home').style.display='none';document.getElementById('quiz').classList.remove('active');document.getElementById('lesson').classList.add('active');renderLesson();window.scrollTo(0,0)}
-function renderLesson(){let d=data[current];document.getElementById('lessonBody').innerHTML='<div class="lesson-head"><div class="lesson-emoji">'+d.emoji+'</div><div><h1>'+d.title+'</h1><p>'+d.intro+'</p></div></div><div class="panel"><h3>🔎 Kenali bagian-bagiannya</h3><div class="parts">'+d.parts.map(p=>'<div class="part">'+p[0]+'<br>'+p[1]+'</div>').join('')+'</div></div><div class="panel"><h3>🎬 Studio simulasi bergerak</h3><p class="sub">Tekan tombol berikut untuk melihat tahapan prosesnya.</p><div class="stage"><span class="stage-emoji '+(current==='napas'?'breath':current==='darah'?'heart':'moving')+'" id="stageEmoji">'+d.steps[step][1]+'</span><h3 id="stageTitle">'+d.steps[step][0]+'</h3><p id="stageText">'+d.steps[step][2]+'</p><div><span class="pill" id="stageCount">Tahap '+(step+1)+' dari '+d.steps.length+'</span></div></div><div id="organ3d" data-system="'+current+'"><canvas id="organCanvas"></canvas><span class="tag">MODEL ORGAN 3D</span><span class="hint">Geser untuk memutar • cubit/scroll untuk zoom</span></div><div class="controls"><button onclick="prevStep()">← Sebelumnya</button><button class="primary" onclick="nextStep()">Tahap berikutnya →</button><button onclick="playSteps()">▶ Putar otomatis</button><button onclick="stopSteps()">Ⅱ Jeda</button></div></div><div class="panel"><h3>💡 Tahukah kamu?</h3><p>'+d.facts+'</p></div><div class="panel"><h3>🌟 Ayo cek pemahaman!</h3><p>Setelah mempelajari materi, lanjutkan dengan kuis untuk menguji pemahamanmu.</p><button class="open" onclick="showQuiz()">Kerjakan kuis →</button></div>'}
-function updateStep(){let d=data[current];let s=d.steps[step];let e=document.getElementById('stageEmoji');e.textContent=s[1];e.className='stage-emoji '+(current==='napas'?'breath':current==='darah'?'heart':'moving');document.getElementById('stageTitle').textContent=s[0];document.getElementById('stageText').textContent=s[2];document.getElementById('stageCount').textContent='Tahap '+(step+1)+' dari '+d.steps.length}
+const organDetails={
+ napas:[
+  ['Hidung','Udara masuk melalui rongga hidung. Rambut hidung dan lendir membantu menyaring debu serta menghangatkan dan melembapkan udara.'],
+  ['Faring','Faring adalah persimpangan saluran udara dan makanan. Udara dari rongga hidung melewati faring menuju laring.'],
+  ['Laring','Laring menghubungkan faring dengan trakea. Pita suara berada di dalam laring.'],
+  ['Trakea','Trakea atau batang tenggorok menyalurkan udara ke bronkus. Dindingnya memiliki lendir dan silia yang membantu menangkap kotoran.'],
+  ['Bronkus dan bronkiolus','Bronkus bercabang dari trakea menuju paru-paru, lalu bercabang lebih kecil menjadi bronkiolus.'],
+  ['Alveolus','Alveolus adalah kantung udara kecil di paru-paru. Di sinilah oksigen masuk ke darah dan karbon dioksida keluar dari darah.'],
+  ['Diafragma','Diafragma adalah otot berbentuk kubah di bawah paru-paru. Saat berkontraksi, diafragma turun dan rongga dada membesar.']
+ ],
+ cerna:[
+  ['Mulut','Gigi memotong dan menghaluskan makanan. Lidah membantu mencampur makanan dengan air liur hingga terbentuk bolus.'],
+  ['Faring','Setelah ditelan, makanan melewati faring. Epiglotis membantu menutup jalan napas saat menelan.'],
+  ['Kerongkongan','Gerak peristaltik berupa kontraksi otot bergelombang mendorong makanan menuju lambung.'],
+  ['Lambung','Otot lambung mengaduk makanan dan mencampurnya dengan getah lambung sehingga menjadi bubur makanan.'],
+  ['Usus halus','Pencernaan dilanjutkan di usus halus. Sebagian besar zat gizi diserap melalui jonjot usus menuju darah.'],
+  ['Usus besar','Usus besar menyerap air dan membantu membentuk sisa makanan menjadi feses.'],
+  ['Rektum dan anus','Rektum menyimpan feses sementara. Feses dikeluarkan dari tubuh melalui anus.']
+ ],
+ darah:[
+  ['Serambi kanan','Menerima darah dari seluruh tubuh yang kandungan oksigennya lebih rendah melalui vena kava.'],
+  ['Bilik kanan','Memompa darah menuju paru-paru melalui arteri pulmonalis untuk pertukaran gas.'],
+  ['Paru-paru','Darah melepaskan karbon dioksida dan mengambil oksigen di kapiler sekitar alveolus.'],
+  ['Serambi kiri','Menerima darah kaya oksigen dari paru-paru melalui vena pulmonalis.'],
+  ['Bilik kiri','Memompa darah kaya oksigen ke seluruh tubuh melalui aorta. Dinding bilik kiri paling tebal.'],
+  ['Arteri, kapiler, dan vena','Arteri membawa darah menjauhi jantung, kapiler menjadi tempat pertukaran zat, dan vena membawa darah kembali ke jantung.']
+ ]
+};
+function showOrganDetail(i){
+ const items=organDetails[current]||[];const d=items[i];if(!d)return;
+ document.querySelectorAll('.organ-labels button').forEach((b,n)=>b.classList.toggle('active',n===i));
+ const box=document.getElementById('organDetail');if(box)box.innerHTML='<strong>'+d[0]+'</strong>'+d[1];
+}
+function syncSimExplain(){
+ const d=data[current],s=d.steps[step];const box=document.getElementById('simExplain');if(!box)return;
+ box.innerHTML='<b>Yang sedang terjadi: '+s[0]+'</b>'+s[2];
+}
+function renderLesson(){let d=data[current];let labels=organDetails[current].map((p,i)=>'<button onclick="showOrganDetail('+i+')">'+p[0]+'</button>').join('');
+ document.getElementById('lessonBody').innerHTML='<div class="lesson-head"><div class="lesson-emoji">'+d.emoji+'</div><div><h1>'+d.title+'</h1><p>'+d.intro+'</p></div></div><div class="panel"><h3>🔎 Kenali bagian-bagiannya</h3><div class="parts">'+d.parts.map(p=>'<div class="part">'+p[0]+'<br>'+p[1]+'</div>').join('')+'</div></div><div class="panel"><h3>🎬 Studio simulasi 3D interaktif</h3><p class="sub">Amati gerakan organ. Putar model dengan menggeser, perbesar dengan scroll atau cubit layar, lalu pilih nama organ untuk membaca penjelasannya.</p><div class="stage"><span class="stage-emoji '+(current==='napas'?'breath':current==='darah'?'heart':'moving')+'" id="stageEmoji">'+d.steps[step][1]+'</span><h3 id="stageTitle">'+d.steps[step][0]+'</h3><p id="stageText">'+d.steps[step][2]+'</p><div><span class="pill" id="stageCount">Tahap '+(step+1)+' dari '+d.steps.length+'</span></div></div><div id="organ3d" data-system="'+current+'"><canvas id="organCanvas"></canvas><span class="tag">MODEL ORGAN 3D</span><span class="hint">Geser untuk memutar • cubit/scroll untuk zoom</span></div><div id="organInfo"><div class="organ-labels">'+labels+'</div><div id="organDetail"><strong>'+organDetails[current][0][0]+'</strong>'+organDetails[current][0][1]+'</div><div id="simExplain"><b>Yang sedang terjadi: '+d.steps[step][0]+'</b>'+d.steps[step][2]+'</div></div><div class="controls"><button onclick="prevStep()">← Sebelumnya</button><button class="primary" onclick="nextStep()">Tahap berikutnya →</button><button onclick="playSteps()">▶ Putar otomatis</button><button onclick="stopSteps()">Ⅱ Jeda</button></div></div><div class="panel"><h3>💡 Tahukah kamu?</h3><p>'+d.facts+'</p></div><div class="panel"><h3>🌟 Ayo cek pemahaman!</h3><p>Setelah mempelajari materi, lanjutkan dengan kuis untuk menguji pemahamanmu.</p><button class="open" onclick="showQuiz()">Kerjakan kuis →</button></div>';
+ showOrganDetail(0);
+}
+function updateStep(){let d=data[current];let s=d.steps[step];let e=document.getElementById('stageEmoji');e.textContent=s[1];e.className='stage-emoji '+(current==='napas'?'breath':current==='darah'?'heart':'moving');document.getElementById('stageTitle').textContent=s[0];document.getElementById('stageText').textContent=s[2];document.getElementById('stageCount').textContent='Tahap '+(step+1)+' dari '+d.steps.length;syncSimExplain()}
 function nextStep(){step=(step+1)%data[current].steps.length;updateStep()}function prevStep(){step=(step-1+data[current].steps.length)%data[current].steps.length;updateStep()}function playSteps(){stopSteps();timer=setInterval(nextStep,2600)}function stopSteps(){clearInterval(timer);timer=null}
 const questions=[
 ['Organ yang menjadi tempat pertukaran oksigen dan karbon dioksida adalah …',['Lambung','Alveolus','Kerongkongan','Jantung'],1],
