@@ -58,7 +58,15 @@ cerna:{title:'Sistem Pencernaan',emoji:'🍎',intro:'Sistem pencernaan mengolah 
 darah:{title:'Sistem Peredaran Darah',emoji:'❤️',intro:'Sistem peredaran darah mengangkut oksigen dan zat gizi ke seluruh tubuh serta membawa zat sisa untuk dikeluarkan.',parts:[['❤️','Jantung'],['🩸','Darah'],['🔴','Arteri'],['🔵','Vena'],['🕸️','Kapiler'],['🫁','Paru-paru']],facts:'Jantung memiliki empat ruang: serambi kanan, bilik kanan, serambi kiri, dan bilik kiri. Peredaran darah kecil membawa darah dari jantung ke paru-paru dan kembali ke jantung. Peredaran darah besar membawa darah dari jantung ke seluruh tubuh dan kembali lagi.',steps:[['Dari tubuh ke jantung','🔵','Darah yang membawa lebih banyak karbon dioksida kembali ke serambi kanan melalui vena kava.'],['Menuju paru-paru','🫁','Darah mengalir ke bilik kanan lalu dipompa melalui arteri pulmonalis menuju paru-paru.'],['Kembali ke jantung','❤️','Di paru-paru darah mengambil oksigen, lalu kembali ke serambi kiri melalui vena pulmonalis.'],['Dipompa ke tubuh','🔴','Bilik kiri memompa darah kaya oksigen melalui aorta ke seluruh tubuh.']]}}
 let current='napas',step=0,timer=null;
 function goHome(){clearInterval(timer);document.getElementById('home').style.display='block';document.getElementById('lesson').classList.remove('active');document.getElementById('quiz').classList.remove('active');window.scrollTo(0,0)}
-function showLesson(key){current=key;step=0;document.getElementById('home').style.display='none';document.getElementById('quiz').classList.remove('active');document.getElementById('lesson').classList.add('active');renderLesson();window.scrollTo(0,0)}
+function showLesson(key){
+ if(!data[key]){console.error('Materi tidak ditemukan:',key);return}
+ current=key;step=0;
+ const home=document.getElementById('home'),quiz=document.getElementById('quiz'),lesson=document.getElementById('lesson'),body=document.getElementById('lessonBody');
+ if(!home||!quiz||!lesson||!body){console.error('Elemen halaman materi tidak ditemukan');return}
+ home.style.display='none';quiz.classList.remove('active');lesson.classList.add('active');lesson.style.display='block';
+ try{renderLesson()}catch(error){console.error('Gagal membuka materi OrganKu:',error);body.innerHTML='<div class="panel"><h2>Materi belum dapat dibuka</h2><p>Terjadi kendala saat menampilkan materi. Muat ulang halaman dan coba lagi.</p><button class="open" onclick="goHome()">Kembali ke beranda</button></div>'}
+ window.scrollTo(0,0);
+}
 const organDetails={
  napas:[
   ['Hidung','Udara masuk melalui rongga hidung. Rambut hidung dan lendir membantu menyaring debu serta menghangatkan dan melembapkan udara.'],
