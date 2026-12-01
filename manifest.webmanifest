@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "OrganKu - Petualangan Mengenal Tubuh",
+  "short_name": "OrganKu",
+  "description": "Aplikasi pembelajaran IPAS kelas V tentang sistem organ manusia.",
+  "lang": "id-ID",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6ff",
+  "theme_color": "#635bdb",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
