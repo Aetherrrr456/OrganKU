@@ -85,7 +85,7 @@ function syncSimExplain(){
  box.innerHTML='<b>Yang sedang terjadi: '+s[0]+'</b>'+s[2];
 }
 function renderLesson(){let d=data[current];let labels=organDetails[current].map((p,i)=>'<button onclick="showOrganDetail('+i+')">'+p[0]+'</button>').join('');
- document.getElementById('lessonBody').innerHTML='<div class="lesson-head"><div class="lesson-emoji">'+d.emoji+'</div><div><h1>'+d.title+'</h1><p>'+d.intro+'</p></div></div><div class="panel"><h3>🔎 Kenali bagian-bagiannya</h3><div class="parts">'+d.parts.map(p=>'<div class="part">'+p[0]+'<br>'+p[1]+'</div>').join('')+'</div></div><div class="panel"><h3>🎬 Studio simulasi 3D interaktif</h3><p class="sub">Amati gerakan organ. Putar model dengan menggeser, perbesar dengan scroll atau cubit layar, lalu pilih nama organ untuk membaca penjelasannya.</p><div class="stage"><span class="stage-emoji '+(current==='napas'?'breath':current==='darah'?'heart':'moving')+'" id="stageEmoji">'+d.steps[step][1]+'</span><h3 id="stageTitle">'+d.steps[step][0]+'</h3><p id="stageText">'+d.steps[step][2]+'</p><div><span class="pill" id="stageCount">Tahap '+(step+1)+' dari '+d.steps.length+'</span></div></div><div id="organ3d" data-system="'+current+'"><canvas id="organCanvas"></canvas><span class="tag">MODEL ORGAN 3D</span><span class="hint">Geser untuk memutar • cubit/scroll untuk zoom</span></div><div id="organInfo"><div class="organ-labels">'+labels+'</div><div id="organDetail"><strong>'+organDetails[current][0][0]+'</strong>'+organDetails[current][0][1]+'</div><div id="simExplain"><b>Yang sedang terjadi: '+d.steps[step][0]+'</b>'+d.steps[step][2]+'</div></div><div class="controls"><button onclick="prevStep()">← Sebelumnya</button><button class="primary" onclick="nextStep()">Tahap berikutnya →</button><button onclick="playSteps()">▶ Putar otomatis</button><button onclick="stopSteps()">Ⅱ Jeda</button></div></div><div class="panel"><h3>💡 Tahukah kamu?</h3><p>'+d.facts+'</p></div><div class="panel"><h3>🌟 Ayo cek pemahaman!</h3><p>Setelah mempelajari materi, lanjutkan dengan kuis untuk menguji pemahamanmu.</p><button class="open" onclick="showQuiz()">Kerjakan kuis →</button></div>';
+ document.getElementById('lessonBody').innerHTML='<div class="lesson-head"><div class="lesson-emoji">'+d.emoji+'</div><div><h1>'+d.title+'</h1><p>'+d.intro+'</p></div></div><div class="panel"><h3>🔎 Kenali bagian-bagiannya</h3><div class="parts">'+d.parts.map(p=>'<div class="part">'+p[0]+'<br>'+p[1]+'</div>').join('')+'</div></div><div class="panel"><h3>🎬 Studio simulasi 3D interaktif</h3><p class="sub">Amati letak organ di dalam siluet tubuh transparan. Putar model dengan menggeser, perbesar dengan scroll atau cubit layar, lalu pilih nama organ untuk membaca penjelasannya.</p><div class="stage"><span class="stage-emoji '+(current==='napas'?'breath':current==='darah'?'heart':'moving')+'" id="stageEmoji">'+d.steps[step][1]+'</span><h3 id="stageTitle">'+d.steps[step][0]+'</h3><p id="stageText">'+d.steps[step][2]+'</p><div><span class="pill" id="stageCount">Tahap '+(step+1)+' dari '+d.steps.length+'</span></div></div><div id="organ3d" data-system="'+current+'"><canvas id="organCanvas"></canvas><span class="tag">MODEL ORGAN 3D</span><span class="hint">Geser untuk memutar • cubit/scroll untuk zoom</span></div><div id="organInfo"><div class="organ-labels">'+labels+'</div><div id="organDetail"><strong>'+organDetails[current][0][0]+'</strong>'+organDetails[current][0][1]+'</div><div id="simExplain"><b>Yang sedang terjadi: '+d.steps[step][0]+'</b>'+d.steps[step][2]+'</div></div><div class="controls"><button onclick="prevStep()">← Sebelumnya</button><button class="primary" onclick="nextStep()">Tahap berikutnya →</button><button onclick="playSteps()">▶ Putar otomatis</button><button onclick="stopSteps()">Ⅱ Jeda</button></div></div><div class="panel"><h3>💡 Tahukah kamu?</h3><p>'+d.facts+'</p></div><div class="panel"><h3>🌟 Ayo cek pemahaman!</h3><p>Setelah mempelajari materi, lanjutkan dengan kuis untuk menguji pemahamanmu.</p><button class="open" onclick="showQuiz()">Kerjakan kuis →</button></div>';
  showOrganDetail(0);
 }
 function updateStep(){let d=data[current];let s=d.steps[step];let e=document.getElementById('stageEmoji');e.textContent=s[1];e.className='stage-emoji '+(current==='napas'?'breath':current==='darah'?'heart':'moving');document.getElementById('stageTitle').textContent=s[0];document.getElementById('stageText').textContent=s[2];document.getElementById('stageCount').textContent='Tahap '+(step+1)+' dari '+d.steps.length;syncSimExplain()}
@@ -124,12 +124,29 @@ function ball(n,x,y,z,sx,sy,sz,c){let m=new THREE.Mesh(new THREE.SphereGeometry(
 function tube(points,r,c){let curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));root.add(new THREE.Mesh(new THREE.TubeGeometry(curve,90,r,12,false),mat(c)));return curve}
 function dot(c,r=.06){let m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat(c));root.add(m);return m}
 function label(t,x,y){let cv=document.createElement('canvas');cv.width=512;cv.height=100;let cx=cv.getContext('2d');cx.fillStyle='white';cx.font='bold 42px Arial';cx.textAlign='center';cx.fillText(t,256,65);let s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));s.position.set(x,y,.2);s.scale.set(2.4,.48,1);root.add(s)}
+function addBodyBackdrop(){
+ const body=new THREE.Group();
+ const shell=new THREE.MeshStandardMaterial({color:0x83aeda,transparent:true,opacity:.2,roughness:1,depthWrite:false,side:THREE.DoubleSide});
+ function part(x,y,z,sx,sy,sz){const m=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),shell);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.renderOrder=-1;body.add(m);return m}
+ function limb(x1,y1,x2,y2,r1,r2){const a=new THREE.Vector3(x1,y1,-.82),b=new THREE.Vector3(x2,y2,-.82),v=new THREE.Vector3().subVectors(b,a);const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),20),shell);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());m.renderOrder=-1;body.add(m)}
+ part(0,2.78,-.82,.4,.47,.32);
+ limb(0,2.35,0,1.95,.18,.2);
+ part(0,.25,-.82,1.22,1.75,.36);
+ part(0,-.92,-.82,.98,.88,.34);
+ part(0,-1.65,-.82,.94,.52,.34);
+ limb(-.9,1.45,-1.45,.15,.24,.18);limb(-1.45,.15,-1.55,-1.18,.18,.13);
+ limb(.9,1.45,1.45,.15,.24,.18);limb(1.45,.15,1.55,-1.18,.18,.13);
+ limb(-.48,-1.82,-.55,-3.15,.34,.23);limb(-.55,-3.15,-.58,-3.75,.23,.16);
+ limb(.48,-1.82,.55,-3.15,.34,.23);limb(.55,-3.15,.58,-3.75,.23,.16);
+ part(-.58,-3.78,-.78,.28,.13,.42);part(.58,-3.78,-.78,.28,.13,.42);
+ root.add(body);
+}
 function init(type){
  if(raf)cancelAnimationFrame(raf);if(resize)resize.disconnect();
  let host=document.getElementById('organ3d'),canvas=document.getElementById('organCanvas');if(!host||!canvas)return;
- scene=new THREE.Scene();scene.background=new THREE.Color('#eaf3ff');camera=new THREE.PerspectiveCamera(35,host.clientWidth/host.clientHeight,.1,100);camera.position.z=9;
+ scene=new THREE.Scene();scene.background=new THREE.Color('#eaf3ff');camera=new THREE.PerspectiveCamera(35,host.clientWidth/host.clientHeight,.1,100);camera.position.z=10.2;
  renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(host.clientWidth,host.clientHeight,false);
- scene.add(new THREE.HemisphereLight(0xffffff,0x8295b9,2));let light=new THREE.DirectionalLight(0xffffff,2);light.position.set(4,5,8);scene.add(light);root=new THREE.Group();scene.add(root);clock=new THREE.Clock();o={};
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8295b9,2));let light=new THREE.DirectionalLight(0xffffff,2);light.position.set(4,5,8);scene.add(light);root=new THREE.Group();scene.add(root);clock=new THREE.Clock();o={};addBodyBackdrop();
  if(type==='napas'){
   tube([[0,2,0],[0,1.4,0],[0,.8,0]],.13,0x91a8bd);tube([[0,.8,0],[-.4,.4,0],[-.75,-.2,0]],.09,0x91a8bd);tube([[0,.8,0],[.4,.4,0],[.75,-.2,0]],.09,0x91a8bd);
   o.l=ball('l',-.85,-.2,0,.67,1.08,.42,0xf18ba5);o.r=ball('r',.85,-.2,0,.67,1.08,.42,0xf18ba5);
