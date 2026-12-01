@@ -291,4 +291,35 @@ function mount(){let host=document.getElementById('organ3d');if(host&&host.datas
 new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
 </script>
 
+
+<script>
+/* Navigasi materi dibuat eksplisit untuk browser HP dan WebView Android. */
+(function(){
+ function openOrganLesson(key){
+  try{
+   if(typeof showLesson==='function'){showLesson(key);return}
+   var home=document.getElementById('home'),lesson=document.getElementById('lesson'),body=document.getElementById('lessonBody');
+   if(!home||!lesson||!body)throw new Error('Bagian halaman materi tidak ditemukan');
+   if(typeof data==='undefined'||!data[key])throw new Error('Data materi tidak tersedia');
+   home.style.display='none';lesson.style.display='block';lesson.classList.add('active');
+   if(typeof renderLesson!=='function')throw new Error('Fungsi materi belum siap');
+   current=key;step=0;renderLesson();window.scrollTo(0,0);
+  }catch(err){
+   console.error('OrganKu lesson navigation:',err);
+   var home=document.getElementById('home'),lesson=document.getElementById('lesson');
+   if(home)home.style.display='none';
+   if(lesson){lesson.style.display='block';lesson.classList.add('active');lesson.innerHTML='<div class="panel"><h2>Materi belum bisa dimuat</h2><p>'+String(err.message||err)+'</p><button class="open" onclick="location.reload()">Muat ulang aplikasi</button><button class="back" onclick="location.href=location.pathname">Kembali</button></div>'}
+  }
+ }
+ window.openOrganLesson=openOrganLesson;
+ window.showLesson=openOrganLesson;
+ document.addEventListener('click',function(event){
+  var button=event.target.closest('button[onclick*="showLesson("]');
+  if(!button)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  var match=button.getAttribute('onclick').match(/showLesson\(['"]([^'"]+)['"]\)/);
+  if(match)openOrganLesson(match[1]);
+ },true);
+})();
+</script>
 </body></html>
