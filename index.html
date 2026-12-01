@@ -295,9 +295,10 @@ new MutationObserver(mount).observe(document.body,{childList:true,subtree:true})
 <script>
 /* Navigasi materi dibuat eksplisit untuk browser HP dan WebView Android. */
 (function(){
+ var originalShowLesson=window.showLesson;
  function openOrganLesson(key){
   try{
-   if(typeof showLesson==='function'){showLesson(key);return}
+   if(typeof originalShowLesson==='function'){originalShowLesson(key);return}
    var home=document.getElementById('home'),lesson=document.getElementById('lesson'),body=document.getElementById('lessonBody');
    if(!home||!lesson||!body)throw new Error('Bagian halaman materi tidak ditemukan');
    if(typeof data==='undefined'||!data[key])throw new Error('Data materi tidak tersedia');
